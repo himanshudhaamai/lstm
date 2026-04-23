@@ -1,16 +1,17 @@
 import pandas as pd
 import numpy as np
-import matplotlib.pyplot as plt
+from pathlib import Path
 
 
-def postTrainData():
-    postdf = pd.read_csv(
-        'D:\Sahil\\react+flask\\flask-server\\Adidas_Sales.csv')
+def postTrainData(csv_path: str | Path | None = None):
+    base_dir = Path(__file__).resolve().parent
+    csv_file = Path(csv_path) if csv_path is not None else (base_dir / "Adidas_Sales.csv")
+    postdf = pd.read_csv(csv_file)
     postX = postdf[['Invoice Date', 'Total Sales']]
     postX['Invoice Date'] = pd.to_datetime(postX['Invoice Date'])
     postX = postX.sort_values(by="Invoice Date")
     postX.rename(columns={'Invoice Date': 'ds',
-                 'Total Sales': 'y'}, inplace=True)
+                  'Total Sales': 'y'}, inplace=True)
     postX = postX.groupby('ds').sum()
     postX.reset_index(inplace=True)
     postX = postX.set_index('ds').reindex(pd.date_range(

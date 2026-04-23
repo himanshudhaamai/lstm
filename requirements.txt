@@ -1,0 +1,5 @@
+# Top-level Python deps for this repo (Flask backend lives in `flask-server/`).
+-r flask-server/requirements.txt
+
+# Optional (needed only for the `/forecast` endpoint):
+# tensorflow

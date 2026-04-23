@@ -9,14 +9,16 @@ const Signup = () => {
 	const [lname, setLname] = useState("");
 	const [password, setPassword] = useState("");
 	const [confirmPassword, setConfirmPassword] = useState("");
+	const [status, setStatus] = useState(null);
 
 	const navigate = useNavigate();
 
 	const submitNewUser = async (e) => {
 		e.preventDefault();
+		setStatus(null);
 
 		if(password !== confirmPassword){
-			console.log("Both passwords should be equal.");
+			setStatus({ ok: false, message: "Both passwords should be equal." });
 			return;
 		}
 
@@ -25,9 +27,10 @@ const Signup = () => {
 		}
 
 		try{
-			const url = "http://localhost:5000/api/account/signup";
+			// Use relative URL so CRA's proxy forwards it to Flask and avoids CORS issues.
+			const url = "/api/account/signup";
 			const response = await axios.post(url, newUser, {
-				header: {
+				headers: {
 					"Content-Type" : "application/json"
 				},
 				withCredentials : true
@@ -35,13 +38,21 @@ const Signup = () => {
 			console.log(response.data.message);
 
 			if(response.data.success === true) {
+				setStatus({ ok: true, message: response.data.message || "Account created" });
 				setTimeout(()=> {
 					navigate("/");
 				},1000);
+			} else {
+				setStatus({ ok: false, message: response.data.message || "Signup failed" });
 			}
 
 		} catch (error) {
-			console.error("Error creating account. \nERROR : ", error.message);
+			const message =
+				error?.response?.data?.message ||
+				error?.response?.data?.error ||
+				error?.message ||
+				"Error creating account.";
+			setStatus({ ok: false, message });
 		}
 	}
 
@@ -64,14 +75,19 @@ const Signup = () => {
 				</div>
 				<div className={styles["input-div"]}>	
 					Password 
-					<input className={styles["input"]} type='text' value={password} onChange={e => setPassword(e.target.value)}/>
+					<input className={styles["input"]} type='password' value={password} onChange={e => setPassword(e.target.value)}/>
 				</div>
 				<div className={styles["input-div"]}>	
 					Confirm Password 
-					<input className={styles["input"]} type='text' value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)}/>
+					<input className={styles["input"]} type='password' value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)}/>
 				</div>
 			</form>
 			<button form="signup" className={styles["button"]} type='submit'>Submit</button>
+			{status ? (
+				<div className={`${styles["redirect"]} ${status.ok ? "" : ""}`}>
+					<span style={{ color: status.ok ? "#16a34a" : "#dc2626" }}>{status.message}</span>
+				</div>
+			) : null}
 			<Link className={styles["redirect"]} to="/login">Already have an account?</Link>
     </div>
 	)

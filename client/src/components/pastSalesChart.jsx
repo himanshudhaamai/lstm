@@ -4,15 +4,29 @@ import { useEffect, useState } from 'react';
 import axios from 'axios';
 const PastSalesChart = () => {
   const [Data, setData] = useState(null);
+  const [error, setError] = useState(null);
   
   useEffect(() => {
+    setError(null);
     // Make an HTTP GET request to the server to fetch the JSON data
     axios.get('/past')
       .then(response => {
+        if (response?.data && typeof response.data === 'object' && response.data.error) {
+          setError(response.data.error);
+          setData(null);
+          return;
+        }
         // Extract the JSON data from the response
         const jsonString = response.data;
         // Parse JSON string into JavaScript object
-        const parsedData = JSON.parse(jsonString);
+        let parsedData;
+        try {
+          parsedData = JSON.parse(jsonString);
+        } catch (e) {
+          setError("Past sales response was not valid JSON.");
+          setData(null);
+          return;
+        }
         // Extract the sales data from the parsed object
         const salesData = parsedData.y;
         // Convert the sales data object into an array of objects with the desired structure
@@ -24,12 +38,20 @@ const PastSalesChart = () => {
         setData(formattedData);
       })
       .catch(error => {
-        console.error('Error fetching data:', error);
+        const msg =
+          error?.response?.data?.error ||
+          error?.message ||
+          "Error fetching past sales data.";
+        setError(msg);
+        setData(null);
       });
   }, []);
 
   return (
     <ResponsiveContainer width="100%" height="100%">
+        {error ? (
+          <p style={{ color: "#ff4d4f" }}>{error}</p>
+        ) : (
         <LineChart width={300} height={100} data={Data}>
             <YAxis dataKey="Sales"/>
             <XAxis dataKey="Date"/>
@@ -38,6 +60,7 @@ const PastSalesChart = () => {
             <Legend/>
           <Line type="monotone" dataKey="Sales" stroke="#006FEE" strokeWidth={2} dot="" />
         </LineChart>
+        )}
       </ResponsiveContainer>
   )
 }

@@ -1,18 +1,23 @@
 import React from "react";
-import {Navbar, NavbarBrand, NavbarContent, NavbarItem, Link, Button} from "@nextui-org/react";
+import { Navbar, NavbarContent, NavbarItem, Link as NextLink, Button } from "@nextui-org/react";
+import { Link as RouterLink } from "react-router-dom";
 
 export default function Navbarr(){
   return (
     <Navbar maxWidth="full" className="pt-0 mt-0 " position="sticky">
       <NavbarContent justify="start">
-        <Button color="primary">ForecastMaster</Button>
+        <Button as={RouterLink} to="/" color="primary">
+          ForecastMaster
+        </Button>
         </NavbarContent>
       <NavbarContent justify="end">
         <NavbarItem className="hidden lg:flex">
-          <Link href="#">Login</Link>
+          <NextLink as={RouterLink} to="/login">
+            Login
+          </NextLink>
         </NavbarItem>
         <NavbarItem>
-          <Button as={Link} color="primary" href="#" variant="flat">
+          <Button as={RouterLink} to="/signup" color="primary" variant="flat">
             Sign Up
           </Button>
         </NavbarItem>

@@ -5,14 +5,17 @@ import axios from "axios";
 const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [status, setStatus] = useState(null);
   const navigate = useNavigate();
 
   const submitUserLogin = async (e) => {
     e.preventDefault();
+    setStatus(null);
     const user = { email, password };
 
     try {
-      const url = "http://localhost:5000/api/account/login";
+      // Use relative URL so CRA's proxy forwards it to Flask and avoids CORS issues.
+      const url = "/api/account/login";
       const response = await axios.post(url, user, {
         headers: {
           "Content-Type": "application/json",
@@ -22,12 +25,20 @@ const Login = () => {
       console.log(response.data.message);
 
       if (response.data.success === true) {
+        setStatus({ ok: true, message: response.data.message || "Logged in" });
         setTimeout(() => {
           navigate("/");
         }, 1000);
+      } else {
+        setStatus({ ok: false, message: response.data.message || "Login failed" });
       }
     } catch (error) {
-      console.log("Error logging in. \nERROR : ", error.message);
+      const message =
+        error?.response?.data?.message ||
+        error?.response?.data?.error ||
+        error?.message ||
+        "Error logging in.";
+      setStatus({ ok: false, message });
     }
   };
 
@@ -66,6 +77,11 @@ const Login = () => {
       >
         Login
       </button>
+      {status ? (
+        <div className={`mt-4 text-center text-sm ${status.ok ? "text-green-600" : "text-red-600"}`}>
+          {status.message}
+        </div>
+      ) : null}
       <Link
         className="mt-5 text-center text-blue-500 hover:underline"
         to="/signup"

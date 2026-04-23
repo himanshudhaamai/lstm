@@ -5,11 +5,19 @@ import Sidebar from '../../components/sidebar';
 import { Card } from '@nextui-org/react';
 const Upload = () => {
   const [csv, setCsv] = useState();
+  const [status, setStatus] = useState(null);
 
   const uploadCSV = async (e) => {
     e.preventDefault();
+    setStatus(null);
 
-    const url = "http://localhost:5000/upload";
+    if (!csv) {
+      setStatus({ ok: false, message: "Pick a file first." });
+      return;
+    }
+
+    // Use relative URL so CRA's proxy handles routing to Flask (avoids CORS issues).
+    const url = "/upload";
     const formData = new FormData();
     formData.append("file", csv); 
 
@@ -19,9 +27,13 @@ const Upload = () => {
           "Content-Type": "multipart/form-data", 
         },
       });
-      console.log(response.data);
+      setStatus({ ok: true, message: `Uploaded: ${response.data.filename}` });
     } catch (error) {
-      console.error("Error uploading file:", error);
+      const message =
+        error?.response?.data?.error ||
+        error?.message ||
+        "Upload failed";
+      setStatus({ ok: false, message });
     }
   }
 
@@ -46,6 +58,11 @@ const Upload = () => {
             >
               Upload
             </button>
+            {status ? (
+              <div className={`mt-4 text-sm ${status.ok ? "text-green-600" : "text-red-600"}`}>
+                {status.message}
+              </div>
+            ) : null}
           </form>
           </Card>
         </div>

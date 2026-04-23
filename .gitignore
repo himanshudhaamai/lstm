@@ -43,6 +43,21 @@ node_modules/
 jspm_packages/
 # Python files
 venv/
+.venv/
+__pycache__/
+*.py[cod]
+
+# Flask server runtime artifacts
+flask-server/uploads/
+
+# Frontend build output
+client/build/
+
+# Stray node lockfile sometimes generated in backend folder
+flask-server/package-lock.json
+
+# Local archives
+*.rar
 # Snowpack dependency directory (https://snowpack.dev/)
 web_modules/
 

@@ -4,36 +4,57 @@ import axios from 'axios';
 const FutureSales = (props) => {
   const {showFutureSales} = props;
   const [data, setData] = useState(null);
+  const [error, setError] = useState(null);
 
    useEffect(() => {
-    if(showFutureSales){
-    // Make an HTTP GET request to the server to fetch the JSON data
-    axios.get('/forecast')
-      .then(response => {
-        // Extract the JSON data from the response
-        const jsonString = response.data;
-        // Parse JSON string into JavaScript object
-        const parsedData = JSON.parse(jsonString);
-        // Extract the sales data from the parsed object
-        const salesData = parsedData.Predictions;
-        // Convert the sales data object into an array of objects with the desired structure
-        const formattedData = Object.entries(salesData).map(([date, sales]) => ({
-          Date: new Date(parseInt(date)).toLocaleDateString(),
-          Sales: sales
-        }));
-        // Set the formatted data to state
-        setData(formattedData);
-      })
-      .catch(error => {
-        console.error('Error fetching data:', error);
-      });
-      }
-  }, [showFutureSales]);
+     if(showFutureSales){
+     setError(null);
+     // Make an HTTP GET request to the server to fetch the JSON data
+     axios.get('/forecast')
+       .then(response => {
+         if (response?.data && typeof response.data === 'object' && response.data.error) {
+           setError(response.data.error);
+           setData(null);
+           return;
+         }
+         // Extract the JSON data from the response
+         const jsonString = response.data;
+         // Parse JSON string into JavaScript object
+         let parsedData;
+         try {
+           parsedData = JSON.parse(jsonString);
+         } catch (e) {
+           setError("Forecast response was not valid JSON.");
+           setData(null);
+           return;
+         }
+         // Extract the sales data from the parsed object
+         const salesData = parsedData.Predictions;
+         // Convert the sales data object into an array of objects with the desired structure
+         const formattedData = Object.entries(salesData).map(([date, sales]) => ({
+           Date: new Date(parseInt(date)).toLocaleDateString(),
+           Sales: sales
+         }));
+         // Set the formatted data to state
+         setData(formattedData);
+       })
+       .catch(error => {
+         const msg =
+           error?.response?.data?.error ||
+           error?.message ||
+           "Error fetching forecast data.";
+         setError(msg);
+         setData(null);
+       });
+       }
+   }, [showFutureSales]);
   
 
   return (
     <ResponsiveContainer width="100%" height="100%">
-      {data ? (
+      {error ? (
+        <p style={{ color: "#ff4d4f" }}>{error}</p>
+      ) : data ? (
         <LineChart width={600} height={300} data={data}>
           <YAxis dataKey="Sales" />
           <XAxis dataKey="Date" />
